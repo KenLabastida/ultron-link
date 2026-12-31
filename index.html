@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Ultron</title>
+<style>html,body{height:100%;margin:0;background:#1a1b1e;color:#aab;font:16px -apple-system,system-ui,sans-serif}body{display:grid;place-items:center;text-align:center;padding:0 28px;box-sizing:border-box}</style>
+</head>
+<body>
+<p id="say">Opening Ultron…</p>
+<script>
+// Forwards to the current address. Nothing private is here; the real page needs its owner's Telegram sign-in.
+const FILE = "KenLabastida/ultron-link";
+const GOOD = /^https:\/\/[a-z0-9.-]+\.(trycloudflare\.com|lhr\.life)$/;
+const places = [
+  ["https://api.github.com/repos/" + FILE + "/contents/address.json", { Accept: "application/vnd.github.raw+json" }],
+  ["https://raw.githubusercontent.com/" + FILE + "/main/address.json", {}],
+];
+(async () => {
+  for (const [where, headers] of places) {
+    try {
+      const r = await fetch(where, { headers, cache: "no-store" });
+      if (!r.ok) continue;
+      const { url } = await r.json();
+      if (GOOD.test(url)) { location.replace(url + "/" + location.hash); return; }
+      if (url === "") { document.getElementById("say").textContent = "The remote is off. Turn it on from your Mac or the chat."; return; }
+    } catch (e) { /* try the next place */ }
+  }
+  document.getElementById("say").textContent = "I can't find your Mac right now. Try again in a minute.";
+})();
+</script>
+</body>
+</html>
